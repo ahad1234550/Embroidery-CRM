@@ -8,7 +8,7 @@
     }
 @endphp
 <div class="scroll">
-<table class="lines" data-lines="{{ App\Http\Controllers\StockController::MAX_LINES }}" data-saved="{{ $saved }}">
+<table class="lines stack" data-lines="{{ App\Http\Controllers\StockController::MAX_LINES }}" data-saved="{{ $saved }}">
     <thead><tr><th class="num">#</th><th>Item</th><th class="num">Quantity</th>@if ($price)<th class="num">Price of one (Rs.)</th><th class="num">Total price (Rs.)</th>@endif</tr></thead>
     <tbody>
     @for ($i = 1; $i <= $rows; $i++)

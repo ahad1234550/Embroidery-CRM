@@ -2,7 +2,7 @@
 @section('title', 'Weekly Bonus Payments')
 @php $to = fn (array $over) => route('weekly', array_filter($over + ['date' => $date, 'employee' => $selected?->employeeId])); @endphp
 @section('content')
-<form method="GET" class="bar filters">
+<form method="GET" class="bar filters week">
     <a class="btn" href="{{ $to(['date' => Dates::addDays($date, -7)]) }}">‹ Previous week</a>
     <label>Any date in the week <input type="date" name="date" value="{{ $date }}" data-autosubmit></label>
     <a class="btn" href="{{ $to(['date' => Dates::addDays($date, 7)]) }}">Next week ›</a>
@@ -14,7 +14,7 @@
 @if (! $rows)
     <p class="empty">No employees yet.</p>
 @else
-<div class="scroll tall"><table>
+<div class="scroll tall"><table class="stack">
     <thead><tr><th>Employee</th><th class="num">Present days</th><th class="num">Pieces</th><th class="num">Points</th>@foreach (['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'] as $d)<th class="num">{{ $d }}</th>@endforeach<th class="num">Earned</th><th class="num">Paid</th><th class="num">Outstanding</th><th>Status</th><th>Last payment</th><th>Reference</th><th class="num">Draft days</th></tr></thead>
     @foreach ($rows as $r)
         <tr @class(['sel' => $selected?->employeeId === $r->employeeId]) data-href="{{ $to(['employee' => $r->employeeId]) }}">
@@ -68,7 +68,7 @@
         @if ($payments->isEmpty())
             <p class="empty">No payments.</p>
         @else
-            <div class="scroll"><table>
+            <div class="scroll"><table class="stack">
                 <thead><tr><th>Date</th><th class="num">Amount</th><th>Reference</th><th>Notes</th><th>Recorded</th></tr></thead>
                 @foreach ($payments as $p)
                     <tr><td>{{ Dates::show($p->payment_date) }}</td><td class="num">{{ Num::points((int) $p->amount_paisa) }}</td><td>{{ $p->reference }}</td><td class="wrap">{{ $p->notes }}</td><td>{{ $p->created_at }}</td></tr>

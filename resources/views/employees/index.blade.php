@@ -10,7 +10,7 @@
 @if ($employees->isEmpty())
     <p class="empty">{{ $search === '' ? 'No employees yet. Add the first one.' : 'No employee matches this search.' }}</p>
 @else
-    <div class="scroll"><table>
+    <div class="scroll"><table class="stack">
         <thead><tr><th>Name</th><th>Code</th><th>Status</th><th>Notes</th><th>Created</th><th>Updated</th><th></th></tr></thead>
         @foreach ($employees as $e)
             <tr @class(['dim' => ! $e->is_active])>

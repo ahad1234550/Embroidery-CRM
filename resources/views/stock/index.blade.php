@@ -12,7 +12,7 @@
     @if ($pending->isEmpty())
         <p class="empty">No items yet. Start with “Manage items”.</p>
     @else
-        <div class="scroll short"><table>
+        <div class="scroll short"><table class="stack">
             <thead><tr><th>Item</th><th class="num">Added</th><th class="num">Given</th><th class="num">Pending</th><th>Status</th></tr></thead>
             @foreach ($pending as $i)
                 <tr @class(['dim' => ! $i->is_active]) data-find="{{ $i->name }}"><td>{{ $i->name }}</td><td class="num">{{ Num::quantity($i->added) }}</td><td class="num">{{ Num::quantity($i->given) }}</td><td class="num"><b>{{ Num::quantity($i->pending) }}</b></td>
@@ -21,7 +21,7 @@
         </table></div>
     @endif
 </section>
-<form method="GET" class="bar filters">
+<form method="GET" class="bar filters week">
     <a class="btn" href="{{ route('stock.index', ['date' => Dates::addDays($date, -7)]) }}">‹ Previous week</a>
     <label>Any date in the week <input type="date" name="date" value="{{ $date }}" data-autosubmit></label>
     <a class="btn" href="{{ route('stock.index', ['date' => Dates::addDays($date, 7)]) }}">Next week ›</a>
@@ -33,10 +33,10 @@
     @if ($issues->isEmpty())
         <p class="empty">Nothing given in this week.</p>
     @else
-        <div class="scroll"><table>
+        <div class="scroll"><table class="stack">
             <thead><tr><th>Date</th><th>Item</th><th class="num">Quantity</th><th class="num">Price (Rs.)</th><th class="num">Total price (Rs.)</th><th>Entered by</th>@can('admin')<th></th>@endcan</tr></thead>
             @foreach ($issues as $g)
-                <tr data-find="{{ $g->item }} {{ Dates::show($g->date) }}" data-paisa="{{ $g->total }}"><td>{{ Dates::show($g->date) }}</td><td>{{ $g->item }}</td><td class="num">{{ Num::quantity((int) $g->quantity_x100) }}</td><td class="num">{{ App\Services\StockService::priceText($g->parts) }}</td><td class="num">{{ Num::points($g->total) }}</td><td>{{ $g->user_name }}</td>
+                <tr data-find="{{ $g->item }} {{ Dates::show($g->date) }}" data-paisa="{{ $g->total }}"><td>{{ Dates::show($g->date) }}</td><td class="full">{{ $g->item }}</td><td class="num">{{ Num::quantity((int) $g->quantity_x100) }}</td><td class="num">{{ App\Services\StockService::priceText($g->parts) }}</td><td class="num">{{ Num::points($g->total) }}</td><td>{{ $g->user_name }}</td>
                     @can('admin')<td class="acts"><a class="btn small" href="{{ route('stock.issues.edit', $g->id) }}">Correct</a></td>@endcan</tr>
             @endforeach
             <tr class="total" data-sum><td colspan="4" data-found="TOTAL OF ITEMS FOUND">TOTAL</td><td class="num" data-sum-value>{{ Num::points($issues->sum('total')) }}</td><td></td>@can('admin')<td></td>@endcan</tr>

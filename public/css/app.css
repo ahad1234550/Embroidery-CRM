@@ -33,6 +33,7 @@ code { background: var(--light); padding: .1em .35em; border-radius: 4px; }
 .who a { text-decoration: none; font-weight: 600; line-height: 1.2; }
 .who small { display: block; font-weight: 400; color: var(--soft); }
 .menu-state { position: absolute; opacity: 0; pointer-events: none; }
+.phone, .swipe { display: none; }
 .burger { display: none; font-size: 1.5rem; cursor: pointer; line-height: 1; }
 .demo { background: var(--bad); color: var(--white); text-align: center; font-weight: 700; padding: .3rem; letter-spacing: .03em; }
 main { padding: 1rem 1.3rem 3rem; }
@@ -152,6 +153,60 @@ dialog p { white-space: pre-line; }
   .btn, input, select { min-height: 2.5rem; }
   .btn.small, .seg { min-height: 2.1rem; }
   input[type=checkbox] { min-height: 0; }
+  input, select, textarea { font-size: 16px; }   /* smaller text makes iPhones zoom in when a box is tapped */
+}
+
+/* Phones. Tables marked "stack" become one card per row (app.js adds the labels); other tables scroll sideways with a fixed first column. */
+@media screen and (max-width: 640px) {
+  .top { gap: .7rem; padding-top: .5rem; padding-bottom: .5rem; }
+  .top h1 { font-size: 1.12rem; line-height: 1.25; }
+  .who > a, .hint { display: none; }
+  .side nav a.phone { display: flex; }
+  .cards { grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .card { padding: .45rem .6rem; min-width: 0; }
+  .card strong { font-size: 1.05rem; white-space: normal; overflow-wrap: anywhere; }
+  .panel { padding: .8rem .75rem; }
+  .filters label, .entry label:not(.check) { max-width: 100%; }
+  .filters label > select, .filters label > input { min-width: 0; }
+  .filters.week label { order: -1; flex: 1 1 100%; }
+  .bar.head h2 { flex-basis: 100%; }
+  [data-search-box] { flex: 1 1 100%; }
+  [data-search-box] input { flex: 1; min-width: 0; }
+
+  .swipe { display: block; margin: .5rem 0 .2rem; color: var(--soft); font-size: .86rem; }
+  .scroll table:not(.stacked) :is(th, td):first-child:not([colspan]) { position: sticky; left: 0; z-index: 1; box-shadow: 1px 0 0 var(--line); }
+  .scroll table:not(.stacked) thead th:first-child { z-index: 2; }
+  .scroll td.longname { white-space: normal; min-width: 8rem; max-width: 9rem; }
+  .scroll table:not(.stacked) td:first-child { background: var(--white); }
+  .scroll table:not(.stacked) tr:nth-child(even) td:first-child { background: var(--light); }
+  .scroll table:not(.stacked) tr.total td:first-child { background: #e3ebf3; }
+
+  .scroll:has(> .stacked) { border: 0; border-radius: 0; background: none; }
+  .scroll.short:has(> .stacked) { max-height: 65vh; }
+  .stacked, .stacked tbody, .stacked tfoot { display: block; }
+  .stacked thead { display: none; }
+  .stacked tr { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: .35rem 0; padding: .55rem .65rem; margin-bottom: .5rem; background: var(--white); border: 1px solid var(--line); border-radius: 8px; }
+  .scroll .stacked tr td { display: block; grid-column: span 4; position: static; padding: 0 .5rem 0 0; min-width: 0; max-width: none; white-space: normal; overflow-wrap: anywhere; text-align: left; background: none; border: 0; }
+  .scroll .stacked tr td:empty { display: none; }
+  .stacked td[data-label]::before { content: attr(data-label); display: block; color: var(--soft); font-size: .8rem; font-weight: 400; line-height: 1.3; }
+  .scroll .stacked tr td.head { grid-column: 1 / -1; order: -2; font-weight: 700; }
+  .scroll .stacked tr td.head.short { grid-column: span 7; }
+  .scroll .stacked tr td.corner { order: -1; grid-column: span 5; padding: 0; text-align: right; }
+  .scroll .stacked tr :is(td.full, td.wrap, td.att, td.acts:not(.corner)) { grid-column: 1 / -1; }
+  .stacked .acts .btn { min-height: 2.4rem; padding: .4rem .8rem; }
+  .stacked .seg { min-height: 2.4rem; padding: .4rem 1rem; }
+  .stacked tr.sel { background: #cfe1f1; border-color: var(--accent-2); }
+  .stacked tr.total { background: #e3ebf3; border-top: 2px solid var(--accent-2); }
+  .scroll .stacked tr td[colspan] { grid-column: span 8; }
+  .scroll .stacked tr td[colspan] + td { padding: 0; text-align: right; }
+
+  .lines.stacked tbody tr { align-items: end; }
+  .scroll .lines.stacked tbody tr td:first-child { display: none; }
+  .scroll .lines.stacked tbody tr td:empty { display: block; }
+  .scroll .lines.stacked tbody tr td:empty::after { content: "—"; }
+  .lines.stacked :is(select, input) { width: 100%; min-width: 0; }
+  .scroll .lines.stacked tr [data-line-total] { font-weight: 700; padding-bottom: .5rem; }
+  .lines.stacked [data-line-total]::before { margin-bottom: .5rem; }
 }
 
 @media print {

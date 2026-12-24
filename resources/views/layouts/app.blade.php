@@ -33,6 +33,7 @@
         @can('admin')
             <a href="{{ route('users.index') }}" @if (request()->routeIs('users.*')) class="on" aria-current="page" @endif><span>·</span>Users</a>
         @endcan
+        <a href="{{ route('account') }}" class="phone"><span>·</span>My account ({{ $user->name }})</a>
     </nav>
     <p class="hint">Alt + number opens a section.</p>
 </aside>

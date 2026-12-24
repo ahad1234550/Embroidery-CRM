@@ -87,6 +87,43 @@
     if (link) { e.preventDefault(); link.click(); }
   });
 
+  // ---- phones: app.css shows each row of a "stack" table as a card. Every cell gets its column heading as a label.
+  document.querySelectorAll('table.stack').forEach(function (table) {
+    var heads = Array.prototype.map.call(table.tHead.rows[0].cells, function (th) { return th.textContent.trim(); });
+    var typing = table.classList.contains('lines');
+    Array.prototype.forEach.call(table.rows, function (row) {
+      if (row.parentNode === table.tHead || row.querySelector('[colspan]')) return;
+      var cells = Array.prototype.slice.call(row.cells);
+      cells.forEach(function (td, i) {
+        if (heads[i] && (typing || i > 0)) td.dataset.label = heads[i];
+        if (!typing && td.textContent.trim().length > 24) td.classList.add('full');
+      });
+      if (typing) { cells[1].classList.add('full'); return; }
+      // Beside the name: the status, or else a single button.
+      var corner = cells.filter(function (td) { return td.querySelector('.tag'); })[0] ||
+        cells.filter(function (td) { return td.classList.contains('acts') && td.querySelectorAll('.btn').length === 1; })[0];
+      cells[0].classList.add('head');
+      if (corner && corner !== cells[0]) {
+        cells[0].classList.add('short');
+        corner.classList.add('corner');
+        delete corner.dataset.label;
+      }
+    });
+    table.classList.add('stacked');
+  });
+  // The other wide tables say that there is more to see.
+  var hints = function () {
+    document.querySelectorAll('.scroll').forEach(function (box) {
+      if (box.querySelector('.stacked')) return;
+      var hint = box.previousElementSibling, has = hint && hint.classList.contains('swipe');
+      if (!has) { hint = document.createElement('p'); hint.className = 'swipe noprint'; hint.textContent = 'Swipe the table sideways to see more →'; box.before(hint); }
+      hint.hidden = box.scrollWidth <= box.clientWidth + 1;
+    });
+  };
+  hints();
+  document.querySelectorAll('.scroll table:not(.stacked) td:first-child').forEach(function (td) { if (td.textContent.trim().length > 16) td.classList.add('longname'); });
+  window.addEventListener('resize', hints);
+
   // ---- reports: show only the inputs the chosen report uses
   var kind = document.querySelector('select[data-uses]');
   if (kind) {

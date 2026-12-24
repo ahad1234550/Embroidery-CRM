@@ -9,7 +9,7 @@ To change a bonus from a date, end-date the old slab and add a new one. Finalize
 </div>
 @if ($gaps) <div class="msg bad"><p>Gaps today: {{ implode('  ', $gaps) }}</p></div> @endif
 @if ($slabs)
-    <div class="scroll"><table>
+    <div class="scroll"><table class="stack">
         <thead><tr><th>Daily points</th><th class="num">Bonus</th><th>Effective dates</th><th>Status</th><th>Notes</th><th></th></tr></thead>
         @foreach ($slabs as $s)
             <tr @class(['dim' => ! $s->isActive])><td>{{ $s->describeRange() }}</td><td class="num">{{ Num::rupees($s->bonusPaisa) }}</td>

@@ -29,7 +29,7 @@
     @if (! $files)
         <p class="empty">None yet.</p>
     @else
-        <div class="scroll short"><table>
+        <div class="scroll short"><table class="stack">
             <thead><tr><th>File</th><th>Created</th><th class="num">Size</th><th></th></tr></thead>
             @foreach ($files as $f)
                 <tr><td>{{ $f['name'] }}</td><td>{{ date('Y-m-d H:i:s', $f['time']) }}</td><td class="num">{{ Num::whole(intdiv($f['size'] + 1023, 1024)) }} KB</td>

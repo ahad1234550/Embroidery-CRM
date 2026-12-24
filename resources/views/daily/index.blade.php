@@ -18,7 +18,7 @@
     <p class="empty">No active employees. <a href="{{ route('employees.create') }}">Add an employee</a> first.</p>
 @else
 <div class="scroll short" id="people">
-    <table>
+    <table class="stack">
         <thead><tr><th>Employee</th><th>Attendance</th><th class="num">LT rows</th><th class="num">Pieces</th><th class="num">Points</th><th class="num">Daily bonus</th><th>Status</th><th>Problems</th></tr></thead>
         @foreach ($day as $s)
             <tr @class(['sel' => $selected?->employeeId === $s->employeeId, 'unrec' => $s->attendance === null, 'dim' => $s->attendance === 'Absent']) data-href="{{ $to(['employee' => $s->employeeId]) }}">
@@ -107,7 +107,7 @@
                 'rate' => $w->stitchRateX100, 'extra' => $w->puffyX100, 'final' => $w->finalRateX100, 'points' => $w->rowPointsX100, 'ok' => $w->isValid(), 'text' => $w->error ?? 'OK'], $selected->result->rows);
     @endphp
     @if ($rows)
-        <div class="scroll"><table>
+        <div class="scroll"><table class="stack">
             <thead><tr><th>LT</th><th>Description</th><th class="num">Stitches per piece</th><th class="num">Pieces</th><th>Puffy Used</th><th class="num">Stitch rate</th><th class="num">Puffy points</th><th class="num">Final rate</th><th class="num">Row points</th><th>Validation</th>@if ($editable)<th></th>@endif</tr></thead>
             @foreach ($rows as $w)
                 <tr @class(['sel' => $editRow && $editRow->entryId === $w->id])>

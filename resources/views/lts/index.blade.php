@@ -10,7 +10,7 @@
 @if ($lts->isEmpty())
     <p class="empty">{{ $search === '' ? 'No open LT jobs. Add one, or tick “Show closed”.' : 'No LT matches this search.' }}</p>
 @else
-    <div class="scroll"><table>
+    <div class="scroll"><table class="stack">
         <thead><tr><th>LT number</th><th>Description</th><th class="num">Stitches per piece</th><th class="num">Total assigned</th><th class="num">Completed</th><th class="num">Remaining</th><th>Progress</th><th>Status</th><th></th></tr></thead>
         @foreach ($lts as $l)
             <tr @class(['dim' => ! $l->active])>

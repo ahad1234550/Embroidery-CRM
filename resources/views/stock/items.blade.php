@@ -11,7 +11,7 @@
 @if ($items->isEmpty())
     <p class="empty">{{ $search === '' ? 'No items yet. Add the first one.' : 'No item matches this search.' }}</p>
 @else
-    <div class="scroll"><table>
+    <div class="scroll"><table class="stack">
         <thead><tr><th>Item</th><th>Status</th><th>Created</th><th></th></tr></thead>
         @foreach ($items as $i)
             <tr @class(['dim' => ! $i->is_active])><td><a href="{{ route('stock.items.edit', $i->id) }}">{{ $i->name }}</a></td><td><span @class(['tag', 'ok' => $i->is_active])>{{ $i->is_active ? 'Active' : 'Inactive' }}</span></td>

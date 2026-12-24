@@ -9,7 +9,7 @@ To change a rate from a date, set an end date on the old range and add a new ran
 </div>
 @if ($gaps) <div class="msg bad"><p>Gaps today: {{ implode('  ', $gaps) }}</p></div> @endif
 @if ($rates)
-    <div class="scroll"><table>
+    <div class="scroll"><table class="stack">
         <thead><tr><th>Name</th><th>Stitch range (per piece)</th><th class="num">Points per piece</th><th>Effective dates</th><th>Status</th><th></th></tr></thead>
         @foreach ($rates as $r)
             <tr @class(['dim' => ! $r->isActive])><td>{{ $r->name }}</td><td>{{ $r->describeRange() }}</td><td class="num">{{ Num::points($r->pointsX100) }}</td>
