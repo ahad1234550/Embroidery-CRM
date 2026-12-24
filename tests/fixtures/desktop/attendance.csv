@@ -1,0 +1,22 @@
+Attendance Report
+Period: 05-Sep-2026 to 20-Nov-2026 (77 calendar days)
+Generated: 2026-11-20 12:00:00
+Note: Attendance % = Present days ÷ recorded days (Present + Absent). Days with no attendance recorded are not counted. 'Not recorded' = calendar days in the period with no attendance entry.
+
+Employee,Present days,Absent days,Not recorded,Attendance %
+Ahad,11,2,64,84.62%
+Bilal Khan,11,1,65,91.67%
+Bilal Khan,7,1,69,87.50%
+Farah,5,3,69,62.50%
+Farah,5,1,71,83.33%
+Hina,14,1,62,93.33%
+Imran,8,2,67,80.00%
+imran ali,11,0,66,100.00%
+Kashif,17,1,59,94.44%
+Nadia,10,1,66,90.91%
+"Omar ""Jr"", A",15,3,59,83.33%
+sara,9,0,68,100.00%
+Tariq,10,1,66,90.91%
+usman,11,2,64,84.62%
+Yasir,13,0,64,100.00%
+Zoe,7,4,66,63.64%

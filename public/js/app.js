@@ -1,0 +1,191 @@
+/* Small conveniences only: every page works, and every rule is enforced on the server, without this file. */
+(function () {
+  'use strict';
+
+  // ---- Yes/No questions before important actions. "No" has the focus, so Enter never confirms by accident.
+  var dialog = document.getElementById('ask');
+  function ask(text, onYes) {
+    if (!dialog || !dialog.showModal) { if (window.confirm(text)) onYes(); return; }
+    dialog.querySelector('p').textContent = text;
+    dialog.returnValue = 'no';
+    dialog.onclose = function () { if (dialog.returnValue === 'yes') onYes(); };
+    dialog.showModal();
+    dialog.querySelector('button[value=no]').focus();
+  }
+
+  function question(form) {
+    var box = form.querySelector('[data-confirm-change]');
+    if (box && box.checked !== box.defaultChecked) return box.dataset.confirmChange;
+    if (!form.dataset.confirm) return null;
+    return form.dataset.confirm.replace(/\{(\w+)\}/g, function (all, name) {
+      return form.elements[name] ? form.elements[name].value : all;
+    });
+  }
+
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (form.method.toLowerCase() !== 'post') return;
+    if (form.dataset.busy) { e.preventDefault(); return; }              // double click
+    var text = question(form);
+    if (text && !form.dataset.confirmed) {
+      e.preventDefault();
+      var button = e.submitter;
+      ask(text, function () { form.dataset.confirmed = '1'; form.requestSubmit(button || undefined); });
+      return;
+    }
+    form.dataset.busy = '1';
+    document.body.classList.add('busy');
+    rememberScroll();
+  });
+  // Coming back with the browser's Back button must not leave forms blocked.
+  window.addEventListener('pageshow', function () {
+    document.body.classList.remove('busy');
+    document.querySelectorAll('form[data-busy]').forEach(function (f) { delete f.dataset.busy; delete f.dataset.confirmed; });
+  });
+
+  // ---- filters submit themselves
+  var timer;
+  document.querySelectorAll('[data-autosubmit]').forEach(function (input) {
+    var typing = input.type === 'search';
+    input.addEventListener(typing ? 'input' : 'change', function () {
+      if (!input.checkValidity() || (input.type === 'date' && !input.value)) return;
+      clearTimeout(timer);
+      timer = setTimeout(function () { input.form.requestSubmit(); }, typing ? 350 : input.type === 'date' ? 250 : 0);
+    });
+    if (typing && input.value) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
+  });
+
+  // ---- click anywhere on a person's row to select it; stay at the same place on the page
+  document.querySelectorAll('tr[data-href]').forEach(function (row) {
+    row.addEventListener('click', function (e) {
+      if (!e.target.closest('a, button, input') && !String(window.getSelection())) { rememberScroll(); location.href = row.dataset.href; }
+    });
+    row.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', rememberScroll); });
+  });
+  document.querySelectorAll('#work a').forEach(function (a) { a.addEventListener('click', rememberScroll); });
+
+  function rememberScroll() {
+    var list = document.getElementById('people');
+    try { sessionStorage.setItem('scroll', JSON.stringify({ path: location.pathname, y: window.scrollY, list: list ? list.scrollTop : 0 })); } catch (ignore) {}
+  }
+  try {
+    var saved = JSON.parse(sessionStorage.getItem('scroll') || 'null');
+    sessionStorage.removeItem('scroll');
+    if (saved && saved.path === location.pathname && !document.querySelector('.msg.bad[role=alert], .msg.warn[role=alert]')) {
+      window.scrollTo(0, saved.y);
+      if (document.getElementById('people')) document.getElementById('people').scrollTop = saved.list;
+    }
+  } catch (ignore) {}
+
+  var focus = document.querySelector('[data-focus]');
+  if (focus) focus.focus({ preventScroll: true });
+
+  // ---- Alt + number opens a section
+  document.addEventListener('keydown', function (e) {
+    if (!e.altKey || e.ctrlKey || e.metaKey || !/^Digit\d$/.test(e.code)) return;
+    var link = document.querySelector('.side a[data-key="' + e.code.slice(5) + '"]');
+    if (link) { e.preventDefault(); link.click(); }
+  });
+
+  // ---- reports: show only the inputs the chosen report uses
+  var kind = document.querySelector('select[data-uses]');
+  if (kind) {
+    var show = function () {
+      var uses = kind.selectedOptions[0].dataset.uses.split(' ');
+      document.querySelectorAll('[data-use]').forEach(function (el) { el.hidden = uses.indexOf(el.dataset.use) < 0; });
+    };
+    kind.addEventListener('change', show);
+    show();
+  }
+
+  function money(paisa) {   // BigInt 120050n -> "1,200.50"
+    var t = paisa.toString().padStart(3, '0');
+    return t.slice(0, -2).replace(/\B(?=(\d{3})+$)/g, ',') + '.' + t.slice(-2);
+  }
+
+  // ---- search inside one stock list: every word must match; each total row adds only the rows shown above it
+  document.querySelectorAll('[data-search]').forEach(function (input) {
+    var section = input.closest('section');
+    input.closest('[data-search-box]').hidden = false;
+    var filter = function () {
+      if (!section.querySelector('tr[data-find]')) return;   // the list is empty and says so itself
+      var words = input.value.toLowerCase().split(/\s+/).filter(Boolean), sum = 0n, shown = 0, any = false;
+      section.querySelectorAll('tr[data-find], tr[data-sum]').forEach(function (row) {
+        if (row.hasAttribute('data-find')) {
+          var text = row.dataset.find.toLowerCase();
+          row.hidden = !words.every(function (w) { return text.indexOf(w) >= 0; });
+          if (!row.hidden) { shown++; any = true; sum += BigInt(row.dataset.paisa || 0); }
+          return;
+        }
+        var label = row.querySelector('[data-found]');
+        label.dataset.all = label.dataset.all || label.textContent;
+        label.textContent = words.length ? label.dataset.found : label.dataset.all;
+        row.querySelector('[data-sum-value]').textContent = money(sum);
+        row.hidden = shown === 0;
+        sum = 0n;
+        shown = 0;
+      });
+      section.querySelector('[data-none]').hidden = any;
+      section.querySelector('.scroll').hidden = !any;
+    };
+    input.addEventListener('input', filter);
+    if (input.value) filter();   // the browser may refill the box after Back
+  });
+
+  // ---- stock lines: totals while typing, and more rows. Whole-number arithmetic (BigInt), with the server's rules for typed numbers.
+  var lines = document.querySelector('table[data-lines]');
+  if (lines) {
+    var body = lines.tBodies[0];
+    var hundredths = function (text) {
+      var m = /^(\d+|\d{1,3}(?:,\d{3})+)(?:\.(\d{1,2})0*)?$/.exec(text.trim().replace(/^Rs\.\s*/i, ''));
+      return m ? BigInt(m[1].replace(/,/g, '') + ((m[2] || '') + '00').slice(0, 2)) : null;
+    };
+    var put = function (selector, value) { var cell = lines.querySelector(selector); if (cell) cell.textContent = value; };
+    var totals = function () {
+      var sum = 0n;
+      body.querySelectorAll('tr').forEach(function (row) {
+        var cell = row.querySelector('[data-line-total]');
+        if (!cell) return;
+        var q = hundredths(row.querySelector('[name^=quantity_]').value), p = hundredths(row.querySelector('[name^=price_]').value);
+        var total = q === null || p === null ? null : (q * p + 50n) / 100n;
+        cell.textContent = total === null ? '' : money(total);
+        sum += total || 0n;
+      });
+      put('[data-new-total]', money(sum));
+      put('[data-grand-total]', money(sum + BigInt(lines.dataset.saved)));
+    };
+    lines.addEventListener('input', totals);
+    totals();
+
+    var more = document.querySelector('[data-add-line]');
+    more.hidden = false;
+    more.addEventListener('click', function () {
+      var n = body.rows.length + 1, row = body.rows[0].cloneNode(true);
+      row.cells[0].textContent = n;
+      row.querySelectorAll('[name]').forEach(function (el) {
+        el.name = el.name.replace(/\d+$/, n);
+        if (el.tagName === 'SELECT') {
+          Array.prototype.forEach.call(el.options, function (o) { o.defaultSelected = false; });
+          el.selectedIndex = 0;
+        } else { el.value = ''; }
+      });
+      body.appendChild(row);
+      totals();
+      row.querySelector('select').focus();
+      more.hidden = n >= Number(lines.dataset.lines);
+    });
+
+    // Another date has another grand total: open it, keeping what was typed.
+    var day = document.querySelector('[data-reload-day]'), wait;
+    if (day) day.addEventListener('change', function () {
+      clearTimeout(wait);
+      wait = setTimeout(function () {
+        if (!day.value || !day.checkValidity()) return;
+        var keep = new URLSearchParams();
+        new FormData(day.form).forEach(function (value, name) { if (value !== '' && name.charAt(0) !== '_') keep.append(name, value); });
+        location.href = location.pathname + '?' + keep;
+      }, 600);
+    });
+  }
+  document.querySelectorAll('[data-print]').forEach(function (b) { b.addEventListener('click', function () { window.print(); }); });
+})();

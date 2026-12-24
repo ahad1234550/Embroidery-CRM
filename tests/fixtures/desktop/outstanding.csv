@@ -1,0 +1,26 @@
+Payment Outstanding Report
+Period: 05-Sep-2026 to 20-Nov-2026
+Generated: 2026-11-20 12:00:00
+Note: One row per employee per week that has earned bonus or payments. TOTAL outstanding adds only amounts still owed; overpayments (possible only after a correction) are totalled separately.
+
+Week (Sat–Fri),Employee,Earned (Rs.),Paid (Rs.),Outstanding (Rs.),Status
+05-Sep-2026 (Sat) to 11-Sep-2026 (Fri),Imran,200.00,0.00,200.00,Unpaid
+12-Sep-2026 (Sat) to 18-Sep-2026 (Fri),Ahad,999.99,0.00,999.99,Unpaid
+12-Sep-2026 (Sat) to 18-Sep-2026 (Fri),Imran,200.00,0.00,200.00,Unpaid
+12-Sep-2026 (Sat) to 18-Sep-2026 (Fri),Tariq,600.00,0.00,600.00,Unpaid
+19-Sep-2026 (Sat) to 25-Sep-2026 (Fri),Bilal Khan,400.50,0.00,400.50,Unpaid
+19-Sep-2026 (Sat) to 25-Sep-2026 (Fri),"Omar ""Jr"", A",600.00,0.00,600.00,Unpaid
+26-Sep-2026 (Sat) to 02-Oct-2026 (Fri),Farah,400.50,0.00,400.50,Unpaid
+26-Sep-2026 (Sat) to 02-Oct-2026 (Fri),Hina,200.00,0.00,200.00,Unpaid
+03-Oct-2026 (Sat) to 09-Oct-2026 (Fri),Bilal Khan,600.00,0.00,600.00,Unpaid
+03-Oct-2026 (Sat) to 09-Oct-2026 (Fri),Farah,600.00,0.00,600.00,Unpaid
+03-Oct-2026 (Sat) to 09-Oct-2026 (Fri),Hina,999.99,0.00,999.99,Unpaid
+10-Oct-2026 (Sat) to 16-Oct-2026 (Fri),Kashif,400.50,0.00,400.50,Unpaid
+17-Oct-2026 (Sat) to 23-Oct-2026 (Fri),Kashif,600.00,0.00,600.00,Unpaid
+17-Oct-2026 (Sat) to 23-Oct-2026 (Fri),Nadia,999.99,0.00,999.99,Unpaid
+24-Oct-2026 (Sat) to 30-Oct-2026 (Fri),Kashif,800.00,0.00,800.00,Unpaid
+24-Oct-2026 (Sat) to 30-Oct-2026 (Fri),usman,999.99,0.00,999.99,Unpaid
+07-Nov-2026 (Sat) to 13-Nov-2026 (Fri),Imran,200.00,0.00,200.00,Unpaid
+07-Nov-2026 (Sat) to 13-Nov-2026 (Fri),usman,600.00,0.00,600.00,Unpaid
+14-Nov-2026 (Sat) to 20-Nov-2026 (Fri),Bilal Khan,600.00,0.00,600.00,Unpaid
+TOTAL,,"11,001.46",0.00,"11,001.46",

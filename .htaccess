@@ -1,0 +1,10 @@
+# The website must be served from the "public" folder. If the whole project is uploaded into a web folder anyway
+# (typical on shared hosting), every request is sent to public/, so .env, backups and source code are never reachable.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>
+Options -Indexes
