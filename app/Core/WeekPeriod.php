@@ -4,7 +4,10 @@ namespace App\Core;
 
 use DateTimeImmutable;
 
-/** Saturday–Friday reporting week; the bonus is normally paid the following Saturday (spec §11). */
+/**
+ * A reporting week of seven days. Bonus and payments: Saturday–Friday, normally paid the following Saturday (spec §11).
+ * Embroidery stock: Sunday–Saturday (rule S5).
+ */
 final class WeekPeriod
 {
     private function __construct(public readonly string $start) {}
@@ -14,6 +17,11 @@ final class WeekPeriod
         $dayOfWeek = (int) (new DateTimeImmutable($date))->format('w');   // 0 = Sunday … 6 = Saturday
 
         return new self(Dates::addDays($date, -(($dayOfWeek + 1) % 7)));
+    }
+
+    public static function forStock(string $date): self
+    {
+        return new self(Dates::addDays($date, -(int) (new DateTimeImmutable($date))->format('w')));
     }
 
     public function end(): string
@@ -43,6 +51,8 @@ final class WeekPeriod
 
     public function __toString(): string
     {
-        return Dates::show($this->start).' (Sat) to '.Dates::show($this->end()).' (Fri)';
+        $day = fn (string $date) => Dates::show($date).' ('.(new DateTimeImmutable($date))->format('D').')';
+
+        return $day($this->start).' to '.$day($this->end());
     }
 }

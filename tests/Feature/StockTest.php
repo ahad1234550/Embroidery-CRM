@@ -11,7 +11,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
-/** Embroidery stock, rules S1–S9. Today is Monday 07-Dec-2026; its week is Sat 05-Dec to Fri 11-Dec. */
+/** Embroidery stock, rules S1–S9. Today is Monday 07-Dec-2026; its stock week is Sun 06-Dec to Sat 12-Dec. */
 class StockTest extends TestCase
 {
     use RefreshDatabase;
@@ -123,35 +123,39 @@ class StockTest extends TestCase
         $this->assertSame(1, DB::table('audit_log')->where(['entity_type' => 'StockGiven', 'action' => 'Delete'])->count());
     }
 
-    public function test_weekly_report_runs_saturday_to_friday(): void
+    public function test_weekly_report_runs_sunday_to_saturday(): void
     {
         Carbon::setTestNow('2026-12-20 18:00:00');
         [$red, $blue, $unused] = [$this->item('Red'), $this->item('Blue'), $this->item('Unused', false)];
         $this->stock->addPurchases('2026-11-20', [[$red, 2000, 1000]]);
         $this->stock->addPurchases('2026-12-05', [[$blue, 1050, 300], [$red, 5000, 1500]]);
-        $this->stock->addIssues('2026-12-04', [[$red, 1500]]);                          // Friday before: not in this week, but it used up the cheap stock
-        $this->stock->addIssues('2026-12-05', [[$red, 200], [$blue, 50], [$red, 500]]); // Saturday; Red twice = one row
-        $this->stock->addIssues('2026-12-11', [[$red, 300]]);                           // Friday: last day of the week
-        $this->stock->addIssues('2026-12-12', [[$red, 700]]);                           // next Saturday: next week
+        $this->stock->addIssues('2026-12-05', [[$red, 1500]]);                          // Saturday before: not in this week, but it used up the cheap stock
+        $this->stock->addIssues('2026-12-06', [[$red, 200], [$blue, 50], [$red, 500]]); // Sunday; Red twice = one row
+        $this->stock->addIssues('2026-12-12', [[$red, 300]]);                           // Saturday: last day of the week
+        $this->stock->addIssues('2026-12-13', [[$red, 700]]);                           // next Sunday: next week
 
         $r = $this->reports->make('stock', self::MON, self::MON);
-        $this->assertSame('05-Dec-2026 (Sat) to 11-Dec-2026 (Fri)', $r->period);
+        $this->assertSame('06-Dec-2026 (Sun) to 12-Dec-2026 (Sat)', $r->period);
         $this->assertSame([
-            ['05-Dec-2026', 'Red', '7', '5 × 10.00 + 2 × 15.00', '80.00'],
-            ['05-Dec-2026', 'Blue', '0.50', '3.00', '1.50'],
-            ['11-Dec-2026', 'Red', '3', '15.00', '45.00'],
+            ['06-Dec-2026', 'Red', '7', '5 × 10.00 + 2 × 15.00', '80.00'],
+            ['06-Dec-2026', 'Blue', '0.50', '3.00', '1.50'],
+            ['12-Dec-2026', 'Red', '3', '15.00', '45.00'],
             ['TOTAL', '', '', '', '126.50'],
         ], $r->rows);
         $this->assertSame([['Blue', '10'], ['Red', '45']], $r->sections[0]->rows);     // at the end of that week, not today
-        $this->assertSame([['Blue', '10'], ['Red', '38']], $this->reports->make('stock', '2026-12-12', '2026-12-12')->sections[0]->rows);
+        $this->assertSame([['Blue', '10'], ['Red', '38']], $this->reports->make('stock', '2026-12-13', '2026-12-13')->sections[0]->rows);
 
-        // The weekly bonus report shows and exports the same stock tables.
+        // The weekly bonus report keeps its own week (Saturday–Friday) and shows and exports the same stock tables.
         $weekly = $this->reports->make('weekly', self::MON, self::MON);
+        $this->assertStringStartsWith('05-Dec-2026 (Sat) to 11-Dec-2026 (Fri)', $weekly->period);
+        foreach (['2026-12-05', '2026-12-06', self::MON, '2026-12-11'] as $day) {       // every day of one bonus week shows the same stock week
+            $this->assertSame([$weekly->period, $r->period], [($w = $this->reports->make('weekly', $day, $day))->period, $w->sections[0]->period]);
+        }
         $this->assertSame(['Weekly Embroidery Stock Report', 'Pending Stock'], array_column($weekly->sections, 'title'));
         $this->assertSame($r->rows, $weekly->sections[0]->rows);
         $csv = CsvExporter::toCsv($weekly);
         $this->assertSame(1, substr_count($csv, "\xEF\xBB\xBF"));
-        $this->assertStringContainsString("\r\n05-Dec-2026,Red,7,5 × 10.00 + 2 × 15.00,80.00\r\n", $csv);
+        $this->assertStringContainsString("\r\n06-Dec-2026,Red,7,5 × 10.00 + 2 × 15.00,80.00\r\n", $csv);
         $this->assertStringContainsString("\r\nItem,Pending stock\r\nBlue,10\r\nRed,45\r\n", $csv);
     }
 
@@ -173,17 +177,17 @@ class StockTest extends TestCase
         [$red, $white, $needle] = DB::table('stock_items')->orderBy('id')->pluck('id')->all();
 
         // The example given to the owner: 6,000 + 3,315 + 850 = 10,165.
-        $form = ['date' => '2026-12-05', 'item_1' => $red, 'quantity_1' => '50', 'price_1' => '120', 'item_2' => $white, 'quantity_2' => '30', 'price_2' => '110.50',
+        $form = ['date' => '2026-12-06', 'item_1' => $red, 'quantity_1' => '50', 'price_1' => '120', 'item_2' => $white, 'quantity_2' => '30', 'price_2' => '110.50',
             'item_4' => $needle, 'quantity_4' => '10', 'price_4' => '85', 'item_5' => '', 'quantity_5' => '', 'price_5' => ''];
         $this->from('/stock/add')->post('/stock/add', ['price_2' => '2,5', 'item_4' => ''] + $form)->assertRedirect('/stock/add')->assertSessionHasErrors();
         $this->get('/stock/add')->assertSee('Line 2, price')->assertSee('Line 4: choose the item')->assertSee('value="2,5"', false);
         $this->assertSame(0, DB::table('stock_purchases')->count());
-        $this->post('/stock/add', $form + ['_once' => 'one'])->assertRedirect('/stock/add?date=2026-12-05')->assertSessionHas('success', '3 item(s) added to the stock. Total Rs. 10,165.00.');
+        $this->post('/stock/add', $form + ['_once' => 'one'])->assertRedirect('/stock/add?date=2026-12-06')->assertSessionHas('success', '3 item(s) added to the stock. Total Rs. 10,165.00.');
         $this->post('/stock/add', $form + ['_once' => 'one'])->assertSessionHas('warning');                                           // double click
         $this->post('/stock/add', ['date' => self::MON, 'item_1' => ''])->assertSessionHasErrors();
-        $this->get('/stock/add?date=2026-12-05')->assertSee('data-saved="1016500"', false)->assertSeeInOrder(['Red Thread', '6,000.00', 'White Thread', '3,315.00', '850.00', 'GRAND TOTAL 05-Dec-2026', '10,165.00']);
+        $this->get('/stock/add?date=2026-12-06')->assertSee('data-saved="1016500"', false)->assertSeeInOrder(['Red Thread', '6,000.00', 'White Thread', '3,315.00', '850.00', 'GRAND TOTAL 06-Dec-2026', '10,165.00']);
         // Changing the date keeps what was typed, on as many lines as were used.
-        $this->get("/stock/add?date=2026-12-06&item_7=$red&quantity_7=4")->assertSee('name="quantity_7" value="4"', false)->assertSee('data-saved="0"', false);
+        $this->get("/stock/add?date=2026-12-05&item_7=$red&quantity_7=4")->assertSee('name="quantity_7" value="4"', false)->assertSee('data-saved="0"', false);
 
         $this->get('/stock/give')->assertOk()->assertSee('Red Thread — 50 pending')->assertDontSee('name="price_1"', false);
         $this->post('/stock/give', ['date' => self::MON, 'item_1' => $red, 'quantity_1' => '20', 'item_2' => $needle, 'quantity_2' => '4'])->assertRedirect('/stock?date='.self::MON)->assertSessionHasNoErrors();
@@ -199,7 +203,7 @@ class StockTest extends TestCase
         $this->get("/stock/issues/$given/edit")->assertOk()->assertSee('value="20"', false)->assertDontSee('Price of one');
         $this->put("/stock/issues/$given", ['quantity' => '25', 'date' => '2026-12-06'])->assertSessionHasNoErrors();
         $this->get("/stock/purchases/$added/edit")->assertOk()->assertSee('value="120.00"', false);
-        $this->put("/stock/purchases/$added", ['quantity' => '50', 'price' => '100', 'date' => '2026-12-05'])->assertSessionHasNoErrors();
+        $this->put("/stock/purchases/$added", ['quantity' => '50', 'price' => '100', 'date' => '2026-12-06'])->assertSessionHasNoErrors();
         $this->delete("/stock/purchases/$added")->assertSessionHasErrors();
         $this->get('/reports?report=weekly&to=2026-12-07')->assertOk()->assertSeeInOrder(['Weekly Bonus &amp; Payment Report', 'Weekly Embroidery Stock Report', '06-Dec-2026', 'Red Thread', '2,500.00', 'Pending Stock', 'Red Thread', '25'], false);
         $this->get('/reports?report=stock&to=2026-12-07')->assertOk()->assertSee('Pending stock');

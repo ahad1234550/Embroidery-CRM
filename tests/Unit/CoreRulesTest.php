@@ -249,6 +249,16 @@ class CoreRulesTest extends TestCase
         $this->assertSame('05-Dec-2026 (Sat) to 11-Dec-2026 (Fri)', (string) $w);
     }
 
+    public function test_stock_week_runs_sunday_to_saturday(): void
+    {
+        for ($d = 6; $d <= 12; $d++) {
+            $this->assertSame('06-Dec-2026 (Sun) to 12-Dec-2026 (Sat)', (string) WeekPeriod::forStock(sprintf('2026-12-%02d', $d)));
+        }
+        $this->assertSame('2026-11-29', WeekPeriod::forStock('2026-12-05')->start);
+        $this->assertSame('2026-12-13', WeekPeriod::forStock('2026-12-13')->start);
+        $this->assertSame(['2026-12-27', '2027-01-02'], [WeekPeriod::forStock('2027-01-01')->start, WeekPeriod::forStock('2027-01-01')->end()]);
+    }
+
     public function test_payment_rules(): void
     {
         $this->assertSame(['Paid', 'Partially paid', 'Unpaid', 'Nothing earned', 'OVERPAID (after correction)'],

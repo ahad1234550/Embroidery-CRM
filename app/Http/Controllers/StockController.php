@@ -20,7 +20,7 @@ class StockController extends Controller
     public function index(Request $request)
     {
         $date = $this->filterDate($request);
-        $week = WeekPeriod::for($date);
+        $week = WeekPeriod::forStock($date);
 
         return view('stock.index', ['pending' => $this->stock->pending(), 'date' => $date, 'week' => $week,
             'purchases' => $this->stock->purchases($week->start, $week->end()), 'issues' => $this->stock->issues($week->start, $week->end())]);

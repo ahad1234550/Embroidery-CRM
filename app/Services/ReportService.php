@@ -133,11 +133,12 @@ final class ReportService
         return $r;
     }
 
-    /** The weekly report as shown and exported: bonus and payments, then the stock of the same Saturday–Friday week. */
+    /** The weekly report as shown and exported: bonus and payments, then the stock week that starts on the Sunday of that bonus week. */
     private function weeklyWithStock(string $anyDate): Report
     {
         $r = $this->weekly($anyDate);
-        $stock = $this->stock($anyDate);
+        // Not $anyDate itself: a Saturday starts a bonus week but ends a stock week, and one bonus week must always show the same stock.
+        $stock = $this->stock(Dates::addDays(WeekPeriod::for($anyDate)->start, 1));
         if (! $stock->isEmpty() || ! $stock->sections[0]->isEmpty()) {   // nothing extra for a factory that does not use the stock system
             $r->sections = [$stock, ...$stock->sections];
             $stock->sections = [];
@@ -149,9 +150,9 @@ final class ReportService
     // 2b. Weekly embroidery stock report (website only): stock given with its price, then pending stock without prices
     public function stock(string $anyDate): Report
     {
-        $w = WeekPeriod::for($anyDate);
+        $w = WeekPeriod::forStock($anyDate);
         $r = new Report('Weekly Embroidery Stock Report', (string) $w, ['Date', 'Item', 'Stock given', 'Price (Rs.)', 'Total price (Rs.)'], [2, 3, 4]);
-        $r->note = 'Stock added first is given first, at the price it was bought for.';
+        $r->note = 'Stock weeks run Sunday to Saturday. Stock added first is given first, at the price it was bought for.';
         $issues = $this->stock->issues($w->start, $w->end());
         foreach ($issues->groupBy(fn ($g) => $g->date.' '.$g->item_id) as $same) {   // one row per item and date
             $r->add(Dates::show($same[0]->date), $same[0]->item, Num::quantity((int) $same->sum('quantity_x100')),
