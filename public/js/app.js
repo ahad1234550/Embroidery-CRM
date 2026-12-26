@@ -80,6 +80,94 @@
   var focus = document.querySelector('[data-focus]');
   if (focus) focus.focus({ preventScroll: true });
 
+  // ---- LT number: our own list instead of the browser's, which also searches the pieces and stitches shown beside each LT.
+  // Matches the number or the description. Nothing is chosen until the user picks it, so Enter never takes a guess.
+  document.querySelectorAll('input[data-pick]').forEach(function (input) {
+    var plain = function (text) { return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); };
+    var lts = Array.prototype.map.call(input.list.options, function (o) {
+      return { value: o.value, text: o.text, number: plain(o.value), about: plain(o.dataset.about) };
+    });
+    var box = document.createElement('ul'), at = -1;
+    box.id = input.list.id + '-found';
+    box.hidden = true;
+    box.setAttribute('role', 'listbox');
+    box.setAttribute('aria-label', 'Open LTs');
+    input.removeAttribute('list');
+    input.closest('.pick').appendChild(box);
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-controls', box.id);
+    input.setAttribute('aria-expanded', 'false');
+
+    var mark = function (i) {
+      var items = box.querySelectorAll('[role=option]');
+      if (items[at]) items[at].setAttribute('aria-selected', 'false');
+      at = items.length ? (i + items.length) % items.length : -1;
+      if (at < 0) return;
+      items[at].setAttribute('aria-selected', 'true');
+      items[at].scrollIntoView({ block: 'nearest' });
+      input.setAttribute('aria-activedescendant', items[at].id);
+    };
+    var close = function () {
+      box.hidden = true;
+      at = -1;
+      input.setAttribute('aria-expanded', 'false');
+      input.removeAttribute('aria-activedescendant');
+    };
+    var open = function () {
+      var typed = plain(input.value), words = typed.split(/\s+/).filter(Boolean);
+      // Best first: the number itself, numbers starting with the text, numbers containing it, then descriptions.
+      var rank = function (lt) { return lt.number === typed ? 0 : lt.number.indexOf(typed) === 0 ? 1 : lt.number.indexOf(typed) > 0 ? 2 : 3; };
+      var found = lts.filter(function (lt) {
+        return words.every(function (w) { return lt.number.indexOf(w) >= 0 || lt.about.indexOf(w) >= 0; });
+      }).sort(function (a, b) { return rank(a) - rank(b); });
+      close();
+      box.textContent = '';
+      found.forEach(function (lt, i) {
+        var li = document.createElement('li'), more = document.createElement('small');
+        li.id = box.id + '-' + i;
+        li.dataset.value = lt.value;
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', 'false');
+        li.textContent = lt.value;
+        more.textContent = lt.text;
+        li.appendChild(more);
+        box.appendChild(li);
+      });
+      if (!found.length) {
+        var none = document.createElement('li');
+        none.className = 'note';
+        none.setAttribute('role', 'presentation');
+        none.textContent = lts.length ? 'No open LT matches' : 'There are no open LTs';
+        box.appendChild(none);
+      }
+      box.hidden = false;
+      box.scrollTop = 0;
+      input.setAttribute('aria-expanded', 'true');
+    };
+    var choose = function (li) { input.value = li.dataset.value; close(); };
+
+    input.addEventListener('input', open);
+    input.addEventListener('click', function () { if (box.hidden) open(); });
+    input.addEventListener('blur', close);
+    input.addEventListener('keydown', function (e) {
+      if (e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (box.hidden) open();
+        mark(e.key === 'ArrowDown' ? at + 1 : at < 0 ? -1 : at - 1);
+      } else if (e.key === 'Enter' && !box.hidden && at >= 0) {
+        e.preventDefault();
+        choose(box.querySelectorAll('[role=option]')[at]);
+      } else if (e.key === 'Escape' && !box.hidden) {
+        e.preventDefault();
+        close();
+      }
+    });
+    box.addEventListener('mousedown', function (e) { e.preventDefault(); });   // keep the cursor in the box
+    box.addEventListener('click', function (e) { var li = e.target.closest('[role=option]'); if (li) choose(li); });
+  });
+
   // ---- Alt + number opens a section
   document.addEventListener('keydown', function (e) {
     if (!e.altKey || e.ctrlKey || e.metaKey || !/^Digit\d$/.test(e.code)) return;

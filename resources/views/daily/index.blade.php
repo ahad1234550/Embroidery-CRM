@@ -88,8 +88,8 @@
 
     @if ($editable)
         <x-form class="bar entry" :action="$editRow ? route('daily.entries.update', [$selected->recordId, $editRow->entryId]) : route('daily.entries.store', $selected->recordId)" :method="$editRow ? 'PUT' : 'POST'">
-            <label>LT number <input name="lt" list="lts" value="{{ old('lt', $editRow?->ltNumber) }}" required maxlength="100" autocomplete="off" @if (! $editRow) data-focus @endif></label>
-            <datalist id="lts">@foreach ($lts as $l)<option value="{{ $l->lt_number }}">{{ $l->description ? $l->description.' · ' : '' }}{{ Num::whole($l->remaining) }} left · {{ Num::whole($l->stitches_per_piece) }} stitches</option>@endforeach</datalist>
+            <div class="pick"><label>LT number <input name="lt" list="lts" data-pick value="{{ old('lt', $editRow?->ltNumber) }}" required maxlength="100" autocomplete="off" @if (! $editRow) data-focus @endif></label>
+            <datalist id="lts">@foreach ($lts as $l)<option value="{{ $l->lt_number }}" data-about="{{ $l->description }}">{{ $l->description ? $l->description.' · ' : '' }}{{ Num::whole($l->remaining) }} left · {{ Num::whole($l->stitches_per_piece) }} stitches</option>@endforeach</datalist></div>
             <label>Pieces completed <input name="pieces" value="{{ old('pieces', $editRow?->pieces) }}" required inputmode="numeric" class="narrow" autocomplete="off" @if ($editRow) data-focus @endif></label>
             <label class="check"><input type="checkbox" name="puffy" value="1" @checked(old('lt') !== null ? old('puffy') : $editRow?->puffyUsed)> Puffy Used</label>
             @if ($inactive) <input type="hidden" name="inactive" value="1"> @endif

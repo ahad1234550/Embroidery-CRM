@@ -88,6 +88,13 @@ input[type=checkbox] { width: 1.05rem; height: 1.05rem; accent-color: var(--acce
 .field input, .field textarea, .field select { width: 100%; }
 .field small { color: var(--soft); }
 .entry { background: var(--light); border-radius: 6px; padding: .6rem .8rem; }
+.pick { position: relative; max-width: 100%; }
+.pick ul { position: absolute; z-index: 3; top: 100%; left: 0; min-width: 100%; width: max-content; max-width: min(30rem, calc(100vw - 3.5rem)); max-height: 17rem; overflow-y: auto; margin: 3px 0 0; padding: .25rem; list-style: none; background: var(--white); border: 1px solid #a9bccd; border-radius: 6px; box-shadow: 0 8px 24px rgba(15, 30, 45, .22); }
+.pick li { padding: .4rem .55rem; border-radius: 4px; overflow-wrap: anywhere; }
+.pick li small { display: block; color: var(--soft); }
+.pick li[role=option] { cursor: pointer; }
+.pick li[role=option]:hover { background: var(--light); }
+.pick li[aria-selected=true], .pick li[aria-selected=true]:hover { background: #cfe1f1; }
 .quick a { margin-right: .7rem; font-size: .9rem; }
 
 /* tables */

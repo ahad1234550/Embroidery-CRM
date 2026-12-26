@@ -94,6 +94,20 @@ class ScreensTest extends TestCase
         }
     }
 
+    public function test_daily_entry_offers_open_lts_with_the_description_apart_from_the_figures(): void
+    {
+        $this->actingAs($this->user());
+        $emp = $this->employee('Ahad');
+        $this->lts->save(null, 'A-20', 'Logo', 500, 1200, true, null);
+        $this->lts->save(null, 'A-21', 'Badge', 500, 1200, false, null);
+        $this->daily->setAttendance($emp, self::MON, 'Present');
+
+        // app.js searches value and data-about only, never the pieces left or the stitches.
+        $this->get('/daily?date='.self::MON."&employee=$emp")->assertOk()->assertSee('data-pick', false)
+            ->assertSee('<option value="A-20" data-about="Logo">Logo · 500 left · 1,200 stitches</option>', false)
+            ->assertDontSee('A-21');
+    }
+
     public function test_submitting_the_same_form_twice_saves_once(): void
     {
         $this->actingAs($this->user());
